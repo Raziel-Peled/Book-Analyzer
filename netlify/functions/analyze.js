@@ -47,9 +47,19 @@ exports.handler = async (event) => {
     const ai = new GoogleGenAI({ apiKey });
 
     const prompt = `
+      אתה מבקר ספרות חד, אובייקטיבי וביקורתי.
       לפניך תמונה של כריכה קדמית ותקציר (כריכה אחורית) של ספר.
-      נתח את הספר והחזר ביקורת בעברית.
-      אם התמונות אינן של ספר או שלא ניתן לקרוא מהן טקסט ברור, ציין זאת והחזר ציון 0.
+      נתח את הספר לעומק על סמך התקציר, מקוריות הרעיון, איכות הכתיבה המשתקפת ועיצוב הכריכה, והחזר ביקורת בעברית.
+      אל תמציא פרטים שלא מופיעים בתמונות או בתקציר.
+      
+      הנחיות מחמירות למתן ציון (score):
+      - אל תתן ציון 8 כברירת מחדל! השתמש בכל טווח הציונים.
+      - 1–4: ספר שנראה חלש, קלישאתי, לא ברור או לא מושך.
+      - 5–6: ספר בינוני או שגרתי – מתאים רק לחובבי הז'אנר הספציפי, ללא בשורה מיוחדת.
+      - 7: ספר טוב ומהנה, אך צפוי או עם חסרונות מורגשים.
+      - 8: ספר מוצלח מאוד, מקורי וסוחף מעל הממוצע.
+      - 9–10: יצירת מופת נדירה ויוצאת דופן (שמור ציונים אלו רק לספרים מרשימים במיוחד).
+      - 0: אם התמונות אינן של ספר או שלא ניתן לקרוא מהן טקסט ברור.
     `;
 
     // שליחת הבקשה למודל gemini-4-hydrogen עם סכמה קשיחה
@@ -57,7 +67,7 @@ exports.handler = async (event) => {
       model: "gemini-4-hydrogen",
       contents: [prompt, coverPart, blurbPart],
       config: {
-        temperature: 0.2,
+        temperature: 0.4,
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
@@ -73,7 +83,7 @@ exports.handler = async (event) => {
             cons: {
               type: Type.ARRAY,
               items: { type: Type.STRING },
-              description: "רשימה של 3 חסרונות או נקודות למחשבה",
+              description: "רשימה של 3 חסרונות או נקודות ביקורתיות אמיתיות",
             },
             recommendation: {
               type: Type.STRING,
@@ -81,7 +91,7 @@ exports.handler = async (event) => {
             },
             score: {
               type: Type.INTEGER,
-              description: "ציון מספרי שלם בין 1 ל-10 (או 0 אם התמונה לא ברורה)",
+              description: "ציון ביקורתי ומדויק בין 1 ל-10 לפי הסולם המחמיר (או 0 אם התמונה לא ברורה)",
             },
           },
           required: ["title", "genre", "target_audience", "pros", "cons", "recommendation", "score"],
