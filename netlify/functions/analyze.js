@@ -1,7 +1,6 @@
 const { GoogleGenAI, Type } = require("@google/genai");
 
 exports.handler = async (event) => {
-  // מאפשר רק בקשות מסוג POST
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
@@ -28,7 +27,6 @@ exports.handler = async (event) => {
       };
     }
 
-    // פירוק מחרוזות ה-Base64 לפורמט שהמודל דורש
     const parseDataUrl = (dataUrl) => {
       const [header, base64Data] = dataUrl.split(",");
       const mimeType = header.split(";")[0].split(":")[1];
@@ -43,31 +41,29 @@ exports.handler = async (event) => {
     const coverPart = parseDataUrl(cover_image);
     const blurbPart = parseDataUrl(blurb_image);
 
-    // אתחול הלקוח של גוגל
     const ai = new GoogleGenAI({ apiKey });
 
     const prompt = `
-      אתה מבקר ספרות חד, אובייקטיבי וביקורתי.
+      אתה מבקר ספרות הוגן, מקצועי ומאוזן.
       לפניך תמונה של כריכה קדמית ותקציר (כריכה אחורית) של ספר.
-      נתח את הספר לעומק על סמך התקציר, מקוריות הרעיון, איכות הכתיבה המשתקפת ועיצוב הכריכה, והחזר ביקורת בעברית.
+      נתח את הספר על סמך התקציר, העניין שהעלילה או הנושא מעוררים, ועיצוב הכריכה, והחזר ביקורת בעברית.
       אל תמציא פרטים שלא מופיעים בתמונות או בתקציר.
       
-      הנחיות מחמירות למתן ציון (score):
-      - אל תתן ציון 8 כברירת מחדל! השתמש בכל טווח הציונים.
-      - 1–4: ספר שנראה חלש, קלישאתי, לא ברור או לא מושך.
-      - 5–6: ספר בינוני או שגרתי – מתאים רק לחובבי הז'אנר הספציפי, ללא בשורה מיוחדת.
-      - 7: ספר טוב ומהנה, אך צפוי או עם חסרונות מורגשים.
-      - 8: ספר מוצלח מאוד, מקורי וסוחף מעל הממוצע.
-      - 9–10: יצירת מופת נדירה ויוצאת דופן (שמור ציונים אלו רק לספרים מרשימים במיוחד).
+      הנחיות למתן ציון מאוזן והוגן (score):
+      - השתמש בכל טווח הציונים בצורה טבעית והוגנת, אל תיתקע על מספר קבוע.
+      - 1–4: ספר שנראה חלש, לא מושך, מבולבל או קלישאתי מאוד.
+      - 5–6: ספר נחמד או שגרתי – מתאים בעיקר לחובבי הז'אנר.
+      - 7: ספר טוב וזורם שכיף לקרוא.
+      - 8: ספר מצוין, מסקרן ומעורר עניין רב (אל תהסס לתת 8 לספרים טובים באמת).
+      - 9–10: ספר יוצא דופן, מרתק ומרשים במיוחד.
       - 0: אם התמונות אינן של ספר או שלא ניתן לקרוא מהן טקסט ברור.
     `;
 
-    // שליחת הבקשה למודל gemini-4-hydrogen עם סכמה קשיחה
     const response = await ai.models.generateContent({
       model: "gemini-4-hydrogen",
       contents: [prompt, coverPart, blurbPart],
       config: {
-        temperature: 0.4,
+        temperature: 0.5,
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
@@ -83,7 +79,7 @@ exports.handler = async (event) => {
             cons: {
               type: Type.ARRAY,
               items: { type: Type.STRING },
-              description: "רשימה של 3 חסרונות או נקודות ביקורתיות אמיתיות",
+              description: "רשימה של 3 חסרונות או נקודות למחשבה",
             },
             recommendation: {
               type: Type.STRING,
@@ -91,7 +87,7 @@ exports.handler = async (event) => {
             },
             score: {
               type: Type.INTEGER,
-              description: "ציון ביקורתי ומדויק בין 1 ל-10 לפי הסולם המחמיר (או 0 אם התמונה לא ברורה)",
+              description: "ציון הוגן ומאוזן בין 1 ל-10 (או 0 אם התמונה לא ברורה)",
             },
           },
           required: ["title", "genre", "target_audience", "pros", "cons", "recommendation", "score"],
