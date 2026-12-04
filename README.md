@@ -1,29 +1,14 @@
-# 📚 מנתח הספרים החכם (Smart Book Analyzer)
+# 📚 Smart Book Analyzer (מנתח הספרים החכם)
 
-אפליקציית רשת (Web App) המנתחת כריכות ותקצירים (הכריכה האחורית) של ספרים באמצעות ה-**Gemini Vision API** של Google. המערכת מספקת ביקורת מיידית ומובנית הכוללת את ז'אנר הספר, קהל היעד, יתרונות וחסרונות, וציון מבקר כולל.
+A mobile-friendly Hebrew (RTL) web application powered by **Google Gemini (`gemini-4-hydrogen`)** and **Netlify Functions**. Upload photos of a book's front cover and back-cover blurb to receive an instant, balanced literary review, genre classification, target audience, pros & cons, and a 1–10 critic score.
 
-## ✨ תכונות עיקריות
-* **העלאת תמונות:** ממשק משתמש (UI) נקי ורספונסיבי להעלאת תמונות של הכריכה הקדמית והאחורית בלחיצה מכל מכשיר.
-* **ניתוח מבוסס AI:** שימוש במודל המתקדם `gemini-3.6-flash` לעיבוד וניתוח שתי התמונות במקביל.
-* **תוצאות חכמות:** המודל מחזיר מידע בפורמט JSON מובנה (Structured Data) שמוצג בצורה דינמית וידידותית למשתמש.
-* **ציון חזותי דינמי:** תצוגת ציון שמשנה את הצבע שלה (ירוק/כתום/אדום) בהתאם לדירוג שה-AI העניק לספר.
+---
 
-## 🛠️ טכנולוגיות
-* **צד שרת (Backend):** Python, Flask
-* **צד לקוח (Frontend):** HTML5, CSS3, Vanilla JavaScript
-* **בינה מלאכותית (API):** Google GenAI SDK (`google-genai`)
+## ✨ Features
 
-## 🚀 הוראות התקנה והרצה מקומית
-
-1. **הורדת הפרויקט (Clone):**
-   ```bash
-   git clone [https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git](https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git)
-   cd YOUR_REPO_NAME
- 1.התקנת הספריות הדרושות:
-ודאו שמותקן אצלכם Python, ולאחר מכן הריצו בטרמינל:pip install flask google-genai python-dotenv
-2.הגדרת משתני סביבה (Environment Variables):
-צרו קובץ בשם .env בתיקייה הראשית של הפרויקט והוסיפו את מפתח ה-API שלכם מ-Google Gemini:GEMINI_API_KEY=your_api_key_here
-3.הרצת השרת:python app.py
-4.פתיחת האפליקציה בדפדפן:
-היכנסו לכתובת הבאה:
-http://localhost:5000
+- **Dual-Image AI Analysis:** Analyzes both the front cover and back-cover summary simultaneously using `gemini-4-hydrogen` with structured JSON outputs.
+- **Anti-Hallucination & Balanced Scoring:** Strictly grounded in the uploaded images with a calibrated 1–10 critic rating rubric.
+- **Client-Side Image Compression:** Automatically resizes and compresses smartphone photos via HTML5 Canvas before upload to stay well within Netlify's 6MB payload limit.
+- **Local Scan History:** Saves up to 20 recent book reviews in browser `localStorage` for quick offline reference, with individual or bulk deletion.
+- **One-Tap Reset & Sharing:** Clear images to scan a new book in one click, copy formatted reviews to the clipboard, or share directly to WhatsApp.
+- **Serverless & Secure:** Keeps the `GEMINI_API_KEY` hidden on the server side via Netlify Functions.
