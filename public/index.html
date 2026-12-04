@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מנתח הספרים החכם</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #f1f5f9;
+            --secondary-hover: #e2e8f0;
+            --whatsapp: #25d366;
+            --whatsapp-hover: #1ebe5d;
+            --bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+
+        .upload-section { margin-bottom: 24px; }
+        .upload-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .upload-box:hover {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+
+        .upload-box input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            right: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 12px;
+            display: none;
+            margin: 16px auto 0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .actions-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button.primary-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+        }
+
+        button.primary-btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        button.primary-btn:disabled {
+            background: #9ca3af;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        button.reset-btn {
+            width: 100%;
+            background: var(--secondary);
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: none;
+        }
+
+        button.reset-btn:hover {
+            background: var(--secondary-hover);
+        }
+
+        .loader {
+            display: none;
+            width: 48px;
+            height: 48px;
+            border: 5px solid #e5e7eb;
+            border-bottom-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 32px auto;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #results { display: none; margin-top: 32px; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .book-header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        #bookTitle { font-size: 24px; margin: 0 0 12px 0; color: #111827; }
+        
+        .meta-tags {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            background: #f3f4f6;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4b5563;
+        }
+
+        .score-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .score-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .score-label { font-size: 14px; font-weight: bold; margin-top: 8px; color: #374151; }
+
+        .pros-cons-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        @media (min-width: 480px) { .pros-cons-grid { grid-template-columns: 1fr 1fr; } }
+
+        .result-box { padding: 16px; border-radius: 12px; }
+        .pros { background: #ecfdf5; border: 1px solid #a7f3d0; }
+        .cons { background: #fef2f2; border: 1px solid #fecaca; }
+        .result-title { font-weight: bold; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .pros .result-title { color: #059669; }
+        .cons .result-title { color: #dc2626; }
+        ul { margin: 0; padding-right: 20px; font-size: 15px; }
+        li { margin-bottom: 8px; }
+
+        .recommendation-box {
+            background: #f8fafc;
+            border-right: 4px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            font-style: italic;
+            line-height: 1.6;
+        }
+        .recommendation-box h4 { margin: 0 0 8px 0; color: #1e293b; font-style: normal; }
+
+        /* --- Share Buttons --- */
+        .share-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .share-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .whatsapp-btn {
+            background: var(--whatsapp);
+            color: white;
+            box-shadow: 0 3px 6px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-btn:hover {
+            background: var(--whatsapp-hover);
+            transform: translateY(-1px);
+        }
+
+        .copy-btn {
+            background: var(--secondary);
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .copy-btn:hover {
+            background: var(--secondary-hover);
+        }
+
+        /* --- History Section --- */
+        .history-section {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 2px solid #f1f5f9;
+            display: none;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .history-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #334155;
+        }
+
+        .clear-history-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .clear-history-btn:hover {
+            background: #fef2f2;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .history-item:hover {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+
+        .history-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-title {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 15px;
+        }
+
+        .history-meta {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .history-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .delete-item-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 6px;
+            font-size: 14px;
+        }
+
+        .delete-item-btn:hover {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>מנתח הספרים החכם</h1>
+    <div class="subtitle">העלה כריכה ותקציר וקבל המלצה מיידית</div>
+
+    <div class="upload-section">
+        <label>1. תמונת כריכת הספר</label>
+        <div class="upload-box" id="coverBox">
+            <div id="coverText">
+                <i class="fas fa-image upload-icon"></i>
+                <div>לחץ כאן לבחירת תמונת כריכה</div>
+            </div>
+            <input type="file" id="coverInput" accept="image/*">
+            <img id="coverPreview" class="preview-img" alt="תצוגה מקדימה כריכה">
+        </div>
+    </div>
+
+    <div class="upload-section">
+        <label>2. תמונת התקציר (גב הספר)</label>
+        <div class="upload-box" id="blurbBox">
+            <div id="blurbText">
+                <i class="fas fa-file-alt upload-icon"></i>
+                <div>לחץ כאן לבחירת תמונת תקציר</div>
+            </div>
+            <input type="file" id="blurbInput" accept="image/*">
+            <img id="blurbPreview" class="preview-img" alt="תצוגה מקדימה תקציר">
+        </div>
+    </div>
+
+    <div class="actions-row">
+        <button id="analyzeBtn" class="primary-btn" disabled><i class="fas fa-magic"></i> נתח את הספר</button>
+        <button id="resetBtn" class="reset-btn" type="button"><i class="fas fa-broom"></i> נקה תמונות לספר חדש</button>
+    </div>
+
+    <div class="loader" id="loader"></div>
+
+    <div id="results">
+        <div class="book-header">
+            <h2 id="bookTitle"></h2>
+            <div class="meta-tags">
+                <span class="tag"><i class="fas fa-book-open"></i> ז'אנר: <span id="bookGenre"></span></span>
+                <span class="tag"><i class="fas fa-users"></i> קהל יעד: <span id="bookAudience"></span></span>
+            </div>
+        </div>
+
+        <div class="score-container">
+            <div class="score-circle" id="bookScore"></div>
+            <div class="score-label">ציון מבקר</div>
+        </div>
+
+        <div class="pros-cons-grid">
+            <div class="result-box pros">
+                <div class="result-title"><i class="fas fa-check-circle"></i> למה כדאי?</div>
+                <ul id="prosList"></ul>
+            </div>
+            <div class="result-box cons">
+                <div class="result-title"><i class="fas fa-times-circle"></i> חסרונות</div>
+                <ul id="consList"></ul>
+            </div>
+        </div>
+
+        <div class="recommendation-box">
+            <h4><i class="fas fa-comment-dots"></i> שורת המחץ:</h4>
+            <div id="bookRecommendation"></div>
+        </div>
+
+        <!-- כפתורי שיתוף והעתקה -->
+        <div class="share-actions">
+            <button id="whatsappBtn" class="share-btn whatsapp-btn" type="button">
+                <i class="fab fa-whatsapp"></i> שתף בוואטסאפ
+            </button>
+            <button id="copyBtn" class="share-btn copy-btn" type="button">
+                <i class="fas fa-copy"></i> העתק ביקורת
+            </button>
+        </div>
+    </div>
+
+    <!-- היסטוריית סריקות -->
+    <div class="history-section" id="historySection">
+        <div class="history-header">
+            <h3><i class="fas fa-history"></i> ספרים שנסרקו לאחרונה</h3>
+            <button id="clearHistoryBtn" class="clear-history-btn" type="button">נקה הכל</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'book_analyzer_history_v1';
+
+    const coverInput = document.getElementById('coverInput');
+    const blurbInput = document.getElementById('blurbInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const loader = document.getElementById('loader');
+    const results = document.getElementById('results');
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const historySection = document.getElementById('historySection');
+    const historyList = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    let coverBase64 = "";
+    let blurbBase64 = "";
+    let currentBookData = null;
+
+    document.addEventListener('DOMContentLoaded', renderHistory);
+
+    function compressImage(file, maxWidth = 1024, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = reject;
+                img.src = event.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function handleImageUpload(inputEl, previewId, textId, type) {
+        inputEl.addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                const compressedBase64 = await compressImage(file);
+                document.getElementById(previewId).src = compressedBase64;
+                document.getElementById(previewId).style.display = 'block';
+                document.getElementById(textId).style.display = 'none';
+                
+                if (type === 'cover') coverBase64 = compressedBase64;
+                if (type === 'blurb') blurbBase64 = compressedBase64;
+
+                updateButtonsState();
+            } catch (err) {
+                alert("לא ניתן היה לקרוא את התמונה.");
+            }
+        });
+    }
+
+    function updateButtonsState() {
+        analyzeBtn.disabled = !(coverBase64 && blurbBase64);
+        resetBtn.style.display = (coverBase64 || blurbBase64) ? 'block' : 'none';
+    }
+
+    handleImageUpload(coverInput, 'coverPreview', 'coverText', 'cover');
+    handleImageUpload(blurbInput, 'blurbPreview', 'blurbText', 'blurb');
+
+    resetBtn.addEventListener('click', () => {
+        coverBase64 = "";
+        blurbBase64 = "";
+        coverInput.value = "";
+        blurbInput.value = "";
+
+        document.getElementById('coverPreview').style.display = 'none';
+        document.getElementById('coverPreview').src = '';
+        document.getElementById('coverText').style.display = 'block';
+
+        document.getElementById('blurbPreview').style.display = 'none';
+        document.getElementById('blurbPreview').src = '';
+        document.getElementById('blurbText').style.display = 'block';
+
+        results.style.display = 'none';
+        analyzeBtn.innerHTML = '<i class="fas fa-magic"></i> נתח את הספר';
+        updateButtonsState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    analyzeBtn.addEventListener('click', async () => {
+        analyzeBtn.style.display = 'none';
+        resetBtn.style.display = 'none';
+        loader.style.display = 'block';
+        results.style.display = 'none';
+
+        try {
+            const response = await fetch('/.netlify/functions/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    cover_image: coverBase64,
+                    blurb_image: blurbBase64
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "שגיאה בשרת הניתוח");
+            }
+
+            displayResults(data);
+            
+            if (Number(data.score) > 0) {
+                saveToHistory(data);
+            }
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert(error.message || "קרתה שגיאה בחיבור לשרת.");
+        } finally {
+            loader.style.display = 'none';
+            analyzeBtn.style.display = 'block';
+            analyzeBtn.innerHTML = '<i class="fas fa-redo"></i> נתח שוב';
+            resetBtn.style.display = 'block';
+        }
+    });
+
+    function getScoreGradient(score) {
+        if (score >= 8) return 'linear-gradient(135deg, #10b981, #059669)';
+        if (score >= 5) return 'linear-gradient(135deg, #f59e0b, #d97706)';
+        return 'linear-gradient(135deg, #ef4444, #dc2626)';
+    }
+
+    function displayResults(data, shouldScroll = true) {
+        currentBookData = data;
+
+        document.getElementById('bookTitle').innerText = data.title || "תוצאות הניתוח:";
+        document.getElementById('bookGenre').innerText = data.genre || "לא ידוע";
+        document.getElementById('bookAudience').innerText = data.target_audience || "כללי";
+        document.getElementById('bookRecommendation').innerText = data.recommendation || "";
+        
+        const scoreEl = document.getElementById('bookScore');
+        const score = Number(data.score) || 0;
+        scoreEl.innerText = score;
+        scoreEl.style.background = getScoreGradient(score);
+        
+        const prosList = document.getElementById('prosList');
+        const consList = document.getElementById('consList');
+        
+        prosList.innerHTML = '';
+        consList.innerHTML = '';
+
+        (data.pros || []).forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            prosList.appendChild(li);
+        });
+
+        (data.cons || []).forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            consList.appendChild(li);
+        });
+
+        results.style.display = 'block';
+        if (shouldScroll) {
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    // --- עיצוב טקסט לשיתוף והעתקה ---
+    function formatShareText(data) {
+        if (!data) return "";
+        const prosText = (data.pros || []).map(p => `✅ ${p}`).join('\n');
+        const consText = (data.cons || []).map(c => `⚠️ ${c}`).join('\n');
+
+        return [
+            `📚 *${data.title || 'המלצת ספר'}*`,
+            `🎭 ז'אנר: ${data.genre || 'כללי'} | 👥 קהל יעד: ${data.target_audience || 'כללי'}`,
+            `⭐ ציון מבקר: *${data.score || 0}/10*`,
+            ``,
+            `*למה כדאי?*`,
+            prosText,
+            ``,
+            `*נקודות למחשבה:*`,
+            consText,
+            ``,
+            `💬 *שורת המחץ:*`,
+            data.recommendation || ''
+        ].join('\n');
+    }
+
+    whatsappBtn.addEventListener('click', () => {
+        if (!currentBookData) return;
+        const text = formatShareText(currentBookData);
+        const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+    });
+
+    copyBtn.addEventListener('click', async () => {
+        if (!currentBookData) return;
+        const text = formatShareText(currentBookData);
+        
+        try {
+            await navigator.clipboard.writeText(text);
+            const originalHTML = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> הועתק ללוח!';
+            setTimeout(() => {
+                copyBtn.innerHTML = originalHTML;
+            }, 2000);
+        } catch (err) {
+            alert("לא ניתן היה להעתיק אוטומטית.");
+        }
+    });
+
+    // --- ניהול היסטוריה ב-localStorage ---
+    function getHistory() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch {
+            return [];
+        }
+    }
+
+    function saveToHistory(bookData) {
+        const history = getHistory();
+        const newEntry = {
+            id: Date.now().toString(),
+            date: new Date().toLocaleDateString('he-IL'),
+            ...bookData
+        };
+        const updated = [newEntry, ...history].slice(0, 20);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        renderHistory();
+    }
+
+    function deleteHistoryItem(id, event) {
+        event.stopPropagation();
+        const updated = getHistory().filter(item => item.id !== id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        renderHistory();
+    }
+
+    clearHistoryBtn.addEventListener('click', () => {
+        if (confirm('למחוק את כל היסטוריית הספרים השמורים?')) {
+            localStorage.removeItem(STORAGE_KEY);
+            renderHistory();
+        }
+    });
+
+    function renderHistory() {
+        const history = getHistory();
+        historyList.innerHTML = '';
+
+        if (history.length === 0) {
+            historySection.style.display = 'none';
+            return;
+        }
+
+        historySection.style.display = 'block';
+
+        history.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'history-item';
+            row.onclick = () => displayResults(item, true);
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'history-info';
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'history-title';
+            titleSpan.textContent = item.title || 'ספר ללא שם';
+
+            const metaSpan = document.createElement('span');
+            metaSpan.className = 'history-meta';
+            metaSpan.textContent = `${item.genre || ''} • ${item.date || ''}`;
+
+            infoDiv.appendChild(titleSpan);
+            infoDiv.appendChild(metaSpan);
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'history-actions';
+
+            const badge = document.createElement('span');
+            badge.className = 'history-badge';
+            const score = Number(item.score) || 0;
+            badge.textContent = `${score}/10`;
+            badge.style.background = getScoreGradient(score);
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'delete-item-btn';
+            delBtn.type = 'button';
+            delBtn.title = 'מחק מההיסטוריה';
+            delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            delBtn.onclick = (e) => deleteHistoryItem(item.id, e);
+
+            actionsDiv.appendChild(badge);
+            actionsDiv.appendChild(delBtn);
+
+            row.appendChild(infoDiv);
+            row.appendChild(actionsDiv);
+            historyList.appendChild(row);
+        });
+    }
+</script>
+</body>
+</html>
